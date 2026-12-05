@@ -1,0 +1,101 @@
+import { useMemo, useState } from 'react';
+import { CalendarRange, Eye, FileCheck2, FileSpreadsheet, FileWarning, Wallet } from 'lucide-react';
+import { loadMonth, buildPayrollLines } from '../services/reportService.js';
+import { useSettings } from '../contexts/SettingsContext.jsx';
+import { useAsync } from '../hooks/useAsync.js';
+import { useExcelPreview } from '../hooks/useExcelPreview.jsx';
+import { formatINR } from '../utils/format.js';
+import { monthLabel, todayISO } from '../utils/dateHelpers.js';
+import { Alert, Button, Card, ErrorState, LoadingBlock, PageHeader } from '../components/common/ui.jsx';
+import { MonthPicker } from '../components/common/MonthPicker.jsx';
+
+export default function Reports() {
+  const { settings, divisor } = useSettings();
+  const today = todayISO(settings.timezone);
+  const [ty, tm] = today.split('-').map(Number);
+  const [period, setPeriod] = useState({ year: ty, month: tm });
+  const xl = useExcelPreview();
+  const { data, loading, error, reload } = useAsync(() => loadMonth(period.year, period.month), [period.year, period.month]);
+
+  const info = useMemo(() => {
+    if (!data) return null;
+    const lines = buildPayrollLines(data, divisor);
+    const finalized = lines.filter((l) => l.state === 'finalized').length;
+    const issues = lines.filter((l) => ['incomplete', 'leave_pending', 'negative'].includes(l.state)).length;
+    const net = Math.round(lines.reduce((s, l) => s + l.calc.net_salary, 0) * 100) / 100;
+    return { lines, finalized, issues, net, allFinal: lines.length > 0 && finalized === lines.length };
+  }, [data, divisor]);
+
+  /** Same builder for preview and download, so the preview is exactly the file. */
+  const report = (kind) => ({ buildAttendanceSheet, buildPayrollSheet, buildSummarySheet, filenames }) => {
+    const { year, month } = period;
+    const label = monthLabel(year, month);
+    if (kind === 'attendance') {
+      return { title: `Monthly attendance: ${label}`, sheets: [buildAttendanceSheet(data, settings, today)], filename: filenames.attendance(year, month) };
+    }
+    const p = buildPayrollSheet({ year, month, lines: info.lines }, settings);
+    if (kind === 'payroll') {
+      return { title: `Monthly payroll: ${label}`, sheets: [p], filename: filenames.payroll(year, month, p.allFinal), final: p.allFinal };
+    }
+    const a = buildAttendanceSheet(data, settings, today);
+    return { title: `Complete monthly report: ${label}`, sheets: [buildSummarySheet({ year, month }, settings, a, p), a, p], filename: filenames.complete(year, month, p.allFinal), final: p.allFinal };
+  };
+  const cardProps = (kind) => ({
+    onPreview: () => xl.preview(report(kind), `preview-${kind}`),
+    onDownload: () => xl.download(report(kind), `download-${kind}`),
+    previewing: xl.busy === `preview-${kind}`,
+    downloading: xl.busy === `download-${kind}`
+  });
+
+  const label = monthLabel(period.year, period.month);
+  return (
+    <div>
+      <PageHeader title="Reports" description="Preview and download Excel reports for any month." />
+      <Card className="mb-4 flex flex-wrap items-center gap-3 px-4 py-3">
+        <MonthPicker year={period.year} month={period.month} maxYear={ty} maxMonth={tm} onChange={(year, month) => setPeriod({ year, month })} />
+        {info && <p className="ml-auto text-sm text-slate-500">{info.lines.length} employees · {info.finalized} finalized · {formatINR(info.net)} {info.allFinal ? 'total' : 'preview total'}</p>}
+      </Card>
+
+      {loading && !data ? <LoadingBlock /> : error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : (
+        <>
+          {info.allFinal
+            ? <Alert tone="success" icon={FileCheck2} className="mb-4" title={`Payroll for ${label} is final`}>Payroll and complete reports will be labelled FINAL.</Alert>
+            : info.lines.length > 0 && (
+              <Alert tone="warning" icon={FileWarning} className="mb-4" title={`Payroll for ${label} is not final`}>
+                {info.lines.length - info.finalized} of {info.lines.length} salaries are not finalized{info.issues ? ` (${info.issues} with unresolved attendance or leave)` : ''}.
+                Payroll files will be labelled <b>PREVIEW, NOT FINAL</b> in the file name, the title and on every preview row.
+              </Alert>
+            )}
+          <div className="grid gap-4 md:grid-cols-3">
+            <ReportCard icon={CalendarRange} title="Monthly attendance" {...cardProps('attendance')} disabled={!data.employees.length}
+              points={['Every date of the month, colour coded', 'Present, absent, leave, half day, weekly off and holiday totals', 'Attendance % per employee', 'Unmarked days flagged']} />
+            <ReportCard icon={Wallet} title="Monthly payroll" {...cardProps('payroll')} disabled={!info.lines.length}
+              badge={info.allFinal ? 'Final' : 'Preview'}
+              points={['Base and daily salary, days employed', 'Unpaid, half-day and other deductions', 'Allowances and final net salary', 'Totals and payroll status per employee']} />
+            <ReportCard icon={FileSpreadsheet} title="Complete monthly report" {...cardProps('complete')} disabled={!info.lines.length}
+              badge={info.allFinal ? 'Final' : 'Preview'}
+              points={['Summary sheet with totals', 'Attendance sheet', 'Payroll sheet', 'One workbook for accounts']} primary />
+          </div>
+        </>
+      )}
+      {xl.element}
+    </div>
+  );
+}
+
+function ReportCard({ icon: Icon, title, points, onPreview, onDownload, previewing, downloading, disabled, badge, primary }) {
+  return (
+    <Card className="flex flex-col p-5">
+      <div className="flex items-center justify-between">
+        <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600"><Icon className="size-5" /></span>
+        {badge && <span className={`rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badge === 'Final' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-amber-50 text-amber-700 ring-amber-600/20'}`}>{badge}</span>}
+      </div>
+      <h2 className="mt-4 text-sm font-semibold text-slate-900">{title}</h2>
+      <ul className="mt-2 flex-1 space-y-1.5 text-sm text-slate-600">{points.map((p) => <li key={p} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-slate-400" />{p}</li>)}</ul>
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        <Button variant={primary ? 'primary' : 'secondary'} icon={Eye} loading={previewing} disabled={disabled} onClick={onPreview}>Preview</Button>
+        <Button variant="secondary" icon={FileSpreadsheet} loading={downloading} disabled={disabled} onClick={onDownload}>Download</Button>
+      </div>
+    </Card>
+  );
+}

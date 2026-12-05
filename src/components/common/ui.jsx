@@ -4,11 +4,11 @@ const cx = (...c) => c.filter(Boolean).join(' ');
 export { cx };
 
 const VARIANTS = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-700 disabled:bg-brand-600/50',
+  primary: 'bg-gradient-to-r from-brand-600 to-violet-600 text-white shadow-sm shadow-brand-600/25 hover:from-brand-700 hover:to-violet-700 disabled:opacity-50',
   secondary: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 shadow-sm hover:bg-slate-50 disabled:text-slate-400',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:text-slate-300',
   danger: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700 disabled:bg-rose-600/50',
-  success: 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 disabled:bg-emerald-600/50'
+  success: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/25 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50'
 };
 const SIZES = { sm: 'h-8 px-3 text-xs gap-1.5', md: 'h-9 px-3.5 text-sm gap-2', lg: 'h-10 px-4 text-sm gap-2' };
 
@@ -126,24 +126,39 @@ export function Alert({ tone = 'warning', icon: Icon = AlertTriangle, title, chi
   );
 }
 
+const STAT_TONES = {
+  slate:  { card: 'from-slate-50 border-slate-200/80', icon: 'from-slate-500 to-slate-700 shadow-slate-500/30', bar: 'from-slate-400 to-slate-500' },
+  blue:   { card: 'from-blue-50 border-blue-100', icon: 'from-blue-500 to-indigo-600 shadow-blue-500/30', bar: 'from-blue-500 to-indigo-500' },
+  green:  { card: 'from-emerald-50 border-emerald-100', icon: 'from-emerald-500 to-teal-600 shadow-emerald-500/30', bar: 'from-emerald-500 to-teal-500' },
+  red:    { card: 'from-rose-50 border-rose-100', icon: 'from-rose-500 to-pink-600 shadow-rose-500/30', bar: 'from-rose-500 to-pink-500' },
+  amber:  { card: 'from-amber-50 border-amber-100', icon: 'from-amber-400 to-orange-500 shadow-amber-500/30', bar: 'from-amber-400 to-orange-500' },
+  violet: { card: 'from-violet-50 border-violet-100', icon: 'from-violet-500 to-fuchsia-600 shadow-violet-500/30', bar: 'from-violet-500 to-fuchsia-500' },
+  cyan:   { card: 'from-cyan-50 border-cyan-100', icon: 'from-cyan-500 to-sky-600 shadow-cyan-500/30', bar: 'from-cyan-500 to-sky-500' },
+  indigo: { card: 'from-indigo-50 border-indigo-100', icon: 'from-indigo-500 to-violet-600 shadow-indigo-500/30', bar: 'from-indigo-500 to-violet-500' }
+};
+
 export function StatCard({ label, value, hint, icon: Icon, tone = 'slate', loading }) {
-  const tones = {
-    slate: 'bg-slate-100 text-slate-600', blue: 'bg-blue-50 text-blue-600', green: 'bg-emerald-50 text-emerald-600',
-    red: 'bg-rose-50 text-rose-600', amber: 'bg-amber-50 text-amber-600', violet: 'bg-violet-50 text-violet-600'
-  };
+  const t = STAT_TONES[tone] || STAT_TONES.slate;
   return (
-    <Card className="px-4 py-3.5">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-500">{label}</p>
-        {Icon && <span className={cx('grid size-7 place-items-center rounded-lg', tones[tone])}><Icon className="size-3.5" aria-hidden /></span>}
+    <div className={cx('relative overflow-hidden rounded-xl border bg-gradient-to-br to-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,.04)] transition-shadow hover:shadow-md', t.card)}>
+      <span className={cx('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', t.bar)} aria-hidden />
+      <div className="flex items-start justify-between gap-2">
+        <p className="pt-0.5 text-xs font-medium text-slate-600">{label}</p>
+        {Icon && <span className={cx('grid size-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br text-white shadow-md', t.icon)}><Icon className="size-4" aria-hidden /></span>}
       </div>
-      {loading ? <div className="mt-2 h-7 w-20 animate-pulse rounded bg-slate-100" /> : <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>}
+      {loading ? <div className="mt-2 h-7 w-20 animate-pulse rounded bg-white/70" /> : <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{value}</p>}
       {hint && <p className="mt-0.5 truncate text-xs text-slate-500">{hint}</p>}
-    </Card>
+    </div>
   );
 }
 
+const AVATAR_COLORS = [
+  'from-indigo-500 to-violet-500', 'from-emerald-500 to-teal-500', 'from-rose-500 to-pink-500', 'from-amber-400 to-orange-500',
+  'from-sky-500 to-cyan-500', 'from-fuchsia-500 to-purple-500', 'from-lime-500 to-green-600', 'from-blue-500 to-indigo-600'
+];
+const colorFor = (name = '') => AVATAR_COLORS[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % AVATAR_COLORS.length];
+
 export function Avatar({ name, className }) {
   const initials = (name || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
-  return <span className={cx('grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600', className)} aria-hidden>{initials}</span>;
+  return <span className={cx('grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-semibold text-white shadow-sm', colorFor(name), className)} aria-hidden>{initials}</span>;
 }

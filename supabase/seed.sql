@@ -19,7 +19,7 @@ update public.company_settings
 insert into public.profiles (id, email, full_name, role, is_active)
 select id, email, 'HR Manager', 'hr_admin', true     -- ← optional display name
   from auth.users
- where lower(email) = lower('dhananjaykushwah134@gmail.com')    -- ← change this
+ where lower(email) = lower('hr@yourcompany.com')    -- ← change this
 on conflict (id) do update set role = 'hr_admin', is_active = true;
 
 -- 3. Check: this should show your email with role = 'hr_admin'.

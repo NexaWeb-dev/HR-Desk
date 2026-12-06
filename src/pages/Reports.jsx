@@ -112,13 +112,16 @@ function EmployeeRecordsCard({ employees }) {
     <Card className="card-lift flex flex-col p-5">
       <span className="grid size-9 place-items-center rounded-lg bg-sage-soft text-brand-700 ring-1 ring-inset ring-brand-100"><UserRound className="size-[18px]" /></span>
       <h2 className="mt-4 text-sm font-semibold text-slate-900">Employee-wise records</h2>
-      <p className="mt-2 text-sm text-slate-600">Day-by-day attendance calendar and finalized payroll history for one employee.</p>
+      <p className="mt-2 text-sm text-slate-600">Salary and attendance for any date range, plus the day-by-day calendar and payroll history.</p>
       <div className="mt-auto pt-5">
         <Select aria-label="Employee" value={id} onChange={(e) => setId(e.target.value)} disabled={!sorted.length}>
           <option value="">Choose an employee…</option>
           {sorted.map((e) => <option key={e.id} value={e.id}>{e.full_name} · {e.employee_code}</option>)}
         </Select>
-        <Button className="mt-2 w-full" variant="secondary" disabled={!id} onClick={() => navigate(`/employees/${id}`)}>Open records <ArrowRight className="size-4" /></Button>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <Button variant="secondary" disabled={!id} onClick={() => navigate(`/employees/${id}`)}>Records</Button>
+          <Button disabled={!id} onClick={() => navigate(`/employees/${id}?tab=period`)}>Salary for a period <ArrowRight className="size-4" /></Button>
+        </div>
       </div>
     </Card>
   );

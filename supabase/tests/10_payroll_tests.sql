@@ -247,6 +247,56 @@ select test.fails($$ insert into public.employees (full_name, department, design
 select test.fails($$ delete from public.audit_logs $$, 'permission denied', 'audit log cannot be deleted (append only)');
 select test.fails($$ update public.audit_logs set action = 'x' $$, 'permission denied', 'audit log cannot be edited');
 
+-- ---------------------------------------------------------------------
+-- TEST 6b: Sundays (weekly off) are marked automatically, never cut pay
+-- Uses October of last year. Weekly off days default to Sunday.
+-- ---------------------------------------------------------------------
+insert into public.employees (full_name, department, designation, monthly_salary, joining_date)
+values ('Sunday Tester', 'Operations', 'Operator', 31000, make_date(test.y(), 10, 1));
+
+create function test.oct_days(sundays boolean) returns setof date language sql stable as $$
+  select g::date from generate_series(make_date(test.y(), 10, 1), make_date(test.y(), 10, 31), interval '1 day') g
+  where (extract(dow from g) = 0) = sundays
+$$;
+grant execute on function test.oct_days(boolean) to authenticated;
+
+-- HR marks the first Sunday as Present (they worked); it must be kept
+select public.save_attendance((select min(d) from test.oct_days(true) d), jsonb_build_array(jsonb_build_object(
+  'employee_id', (select id from public.employees where full_name = 'Sunday Tester'), 'status', 'present')));
+
+do $$
+declare
+  emp uuid := (select id from public.employees where full_name = 'Sunday Tester');
+  sundays int := (select count(*)::int from test.oct_days(true));
+  calc jsonb;
+  d date;
+begin
+  perform test.eq(public.apply_weekly_offs(make_date(test.y(), 10, 1), make_date(test.y(), 10, 31)) > 0, true,
+                  'TEST 6b: weekly offs are filled automatically');
+  perform test.eq((select count(*)::int from public.attendance where employee_id = emp and status = 'weekly_off'), sundays - 1,
+                  'TEST 6b: every unmarked Sunday becomes Weekly Off');
+  perform test.eq((select status from public.attendance where employee_id = emp and attendance_date = (select min(x) from test.oct_days(true) x)),
+                  'present', 'TEST 6b: a Sunday HR marked Present is not overwritten');
+  perform test.eq((select count(*)::int from public.attendance a where employee_id = emp and extract(dow from a.attendance_date) <> 0), 0,
+                  'TEST 6b: other weekdays are left for HR to mark');
+  perform test.eq((select remarks from public.attendance where employee_id = emp and status = 'weekly_off' limit 1), 'Auto: weekly off',
+                  'TEST 6b: auto-marked days carry a note');
+  perform test.eq(public.apply_weekly_offs(make_date(test.y(), 10, 1), make_date(test.y(), 10, 31)), 0,
+                  'TEST 6b: running it again changes nothing');
+  perform public.apply_weekly_offs(public.company_today(), public.company_today() + 14);
+  perform test.eq((select count(*)::int from public.attendance where attendance_date > public.company_today()), 0,
+                  'TEST 6b: future dates are never marked');
+
+  -- HR marks every working day Present: full salary, nothing cut for Sundays
+  for d in select x from test.oct_days(false) x loop
+    perform public.save_attendance(d, jsonb_build_array(jsonb_build_object('employee_id', emp, 'status', 'present')));
+  end loop;
+  calc := public.calculate_payroll(emp, test.y(), 10);
+  perform test.eq(calc ->> 'status', 'ready', 'TEST 6b: month is complete without HR marking Sundays');
+  perform test.eq((calc ->> 'missing_days')::int, 0, 'TEST 6b: no unmarked days');
+  perform test.eq((calc ->> 'net_salary')::numeric, 31000.00, 'TEST 6b: weekly offs are paid (full ₹31,000)');
+end $$;
+
 reset role;
 
 -- ---------------------------------------------------------------------
@@ -266,6 +316,7 @@ select test.fails($$ insert into public.employees (full_name, department, design
                   'row-level security', 'TEST 7: unapproved user cannot add employees');
 select test.fails($$ select public.save_attendance(current_date, '[]'::jsonb) $$, 'Not authorised', 'TEST 7: unapproved user cannot save attendance');
 select test.fails($$ select public.calculate_payroll((select id from public.employees limit 1), 2026, 1) $$, 'Not authorised', 'TEST 7: unapproved user cannot calculate payroll');
+select test.fails($$ select public.apply_weekly_offs(current_date - 30, current_date) $$, 'Not authorised', 'TEST 7: unapproved user cannot auto-mark weekly offs');
 select test.fails($$ update public.profiles set role = 'hr_admin' where id = auth.uid() $$, 'permission denied', 'TEST 7: user cannot promote themselves');
 reset role;
 do $$ begin

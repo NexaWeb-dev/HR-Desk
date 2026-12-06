@@ -22,7 +22,7 @@ npm install
 
 1. Create a project at [supabase.com](https://supabase.com) (choose the Mumbai region for Indian users).
 2. **Turn off public sign-ups:** Authentication → Sign In / Providers → Email → switch off **Allow new users to sign up**. HR Desk has no registration page, and this also blocks sign-ups made directly against the API.
-3. **Run the database migrations, in order:** open SQL Editor → New query, paste the whole of `supabase/migrations/20261205000001_init.sql` and click **Run**, then do the same with `20261205000002_explicit_grants.sql`. The second file is required on newer Supabase projects, which no longer give signed-in users access to new tables automatically.
+3. **Run the database migrations, in order:** open SQL Editor → New query, paste the whole of `supabase/migrations/20261205000001_init.sql` and click **Run**, then do the same with `20261205000002_explicit_grants.sql` and `20261206000001_auto_weekly_off.sql`. The second file is required on newer Supabase projects, which no longer give signed-in users access to new tables automatically. The third marks weekly off days (Sunday by default) automatically.
    With the Supabase CLI you can run `supabase link --project-ref <ref>` and then `supabase db push` instead.
 
 The migration creates the tables (`profiles`, `employees`, `attendance`, `holidays`, `payroll`, `company_settings`, `audit_logs`), constraints, indexes, Row Level Security policies, audit triggers and the database functions the app uses.
@@ -102,7 +102,7 @@ Each attendance row has `leave_pay_status` (`pending` / `paid` / `unpaid`) and a
 
 ## Using HR Desk
 
-- **Attendance:** pick a date (today by default). Click a status, or click a row and press **P** Present, **A** Absent, **L** Leave, **H** Half day, **W** Weekly off, **O** Holiday; **↑/↓** moves between rows and **Ctrl+S** saves. Unmarked employees stay highlighted. On weekly-off days and company holidays the page offers to mark the remaining employees in one click.
+- **Attendance:** pick a date (today by default). Click a status, or click a row and press **P** Present, **A** Absent, **L** Leave, **H** Half day, **W** Weekly off, **O** Holiday; **↑/↓** moves between rows and **Ctrl+S** saves. Unmarked employees stay highlighted. Weekly off days (Sunday by default, set in Settings) are marked **Weekly Off** automatically for everyone who has nothing marked, up to today, so Sundays never cut salary; HR only marks the other days. Anyone who worked on a Sunday can be changed to Present. Months with finalized payroll are not touched. On company holidays the page offers to mark the remaining employees in one click.
 - **Payroll:** choose the month, review the table, and click a row for the full breakdown. Resolve pending leave and missing days there, add allowances or deductions, then **Finalize**.
 - **Reports:** choose any month and download the attendance, payroll or complete workbook. Payroll files are labelled **FINAL** only when every salary in the month is finalized. Otherwise they say **PREVIEW, NOT FINAL** in the file name, the title and on each preview row.
 - **Leavers:** deactivate the employee with their last working day. History is kept, and employees with records can't be deleted.
@@ -130,7 +130,7 @@ src/
   services/    employee · attendance · payroll · report · settings (all database access)
   utils/       salaryCalculator · dateHelpers · excelExport · validation · format
 supabase/
-  migrations/  20261205000001_init.sql · 20261205000002_explicit_grants.sql
+  migrations/  20261205000001_init.sql · 20261205000002_explicit_grants.sql · 20261206000001_auto_weekly_off.sql
   tests/       database tests
   seed.sql     first-time setup (company name, approve HR account)
 ```

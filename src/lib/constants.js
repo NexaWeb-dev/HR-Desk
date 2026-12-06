@@ -25,4 +25,7 @@ export const PAYROLL_STATE_META = {
   negative: { label: 'Negative net', className: 'bg-rose-50 text-rose-700 ring-rose-600/20' }
 };
 
+/** Remark the database puts on weekly offs it marks automatically (see apply_weekly_offs). */
+export const AUTO_WEEKLY_OFF_REMARK = 'Auto: weekly off';
+
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

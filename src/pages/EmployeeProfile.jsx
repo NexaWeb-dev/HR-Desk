@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, Briefcase, CalendarDays, Mail, Pencil, Phone, UserCheck, UserMinus, Wallet } from 'lucide-react';
 import { employeeService } from '../services/employeeService.js';
@@ -14,6 +14,7 @@ import { MonthPicker } from '../components/common/MonthPicker.jsx';
 import { MonthCalendar, SummaryStrip } from '../components/attendance/MonthCalendar.jsx';
 import { EmployeeForm } from '../components/employees/EmployeeForm.jsx';
 import { DeactivateDialog } from '../components/employees/DeactivateDialog.jsx';
+import { PeriodSalary } from '../components/employees/PeriodSalary.jsx';
 import { AttendancePill as StatusLabel, LeavePayPill as LeaveTag, PayrollStatePill } from '../components/common/StatusPill.jsx';
 
 export default function EmployeeProfile() {
@@ -22,7 +23,10 @@ export default function EmployeeProfile() {
   const today = todayISO(settings.timezone);
   const [ty, tm] = today.split('-').map(Number);
   const [period, setPeriod] = useState({ year: ty, month: tm });
-  const [tab, setTab] = useState('attendance');
+  const [params, setParams] = useSearchParams();
+  const tab = ['attendance', 'payroll', 'period'].includes(params.get('tab')) ? params.get('tab') : 'attendance';
+  const setTab = (t) => setParams((p) => { const n = new URLSearchParams(p); if (t === 'attendance') n.delete('tab'); else n.set('tab', t); return n; }, { replace: true });
+  const setRange = (from, to) => setParams((p) => { const n = new URLSearchParams(p); n.set('tab', 'period'); n.set('from', from); n.set('to', to); return n; }, { replace: true });
   const [editing, setEditing] = useState(false);
   const [deactivating, setDeactivating] = useState(false);
 
@@ -80,13 +84,18 @@ export default function EmployeeProfile() {
       </Card>
 
       <div className="mb-4 flex gap-1 border-b border-slate-200" role="tablist">
-        {[['attendance', 'Attendance history'], ['payroll', 'Payroll history']].map(([k, label]) => (
+        {[['attendance', 'Attendance history'], ['payroll', 'Payroll history'], ['period', 'Salary for a period']].map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => setTab(k)}
             className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-800')}>{label}</button>
         ))}
       </div>
 
-      {tab === 'attendance' ? (
+      {tab === 'period' ? (
+        <PeriodSalary employee={e} today={today}
+          from={params.get('from') || maxISO(monthBounds(ty, tm).start, e.joining_date)}
+          to={params.get('to') || today}
+          onChange={setRange} />
+      ) : tab === 'attendance' ? (
         <Card>
           <CardHeader title={monthLabel(period.year, period.month)} description="Each day's status. Days before joining or after leaving are greyed out."
             actions={<MonthPicker year={period.year} month={period.month} maxYear={ty} maxMonth={tm} minYear={Number(e.joining_date.slice(0, 4))} onChange={(year, month) => setPeriod({ year, month })} />} />

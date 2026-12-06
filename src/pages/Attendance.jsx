@@ -8,7 +8,7 @@ import { payrollService } from '../services/payrollService.js';
 import { holidayService } from '../services/settingsService.js';
 import { useSettings } from '../contexts/SettingsContext.jsx';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
-import { ATTENDANCE_STATUSES, STATUS_BY_VALUE, WEEKDAYS } from '../lib/constants.js';
+import { ATTENDANCE_STATUSES, AUTO_WEEKLY_OFF_REMARK, STATUS_BY_VALUE, WEEKDAYS } from '../lib/constants.js';
 import { formatDate, isValidISODate, shiftDate, todayISO, weekdayOf } from '../utils/dateHelpers.js';
 import { Alert, Badge, Button, Card, EmptyState, ErrorState, IconButton, LoadingBlock, PageHeader, cx } from '../components/common/ui.jsx';
 import { Input, SearchInput, Select } from '../components/common/form.jsx';
@@ -146,7 +146,10 @@ export default function Attendance() {
     setSaving(true);
     const entries = dirtyIds.map((id) => {
       const v = valueOf(id);
-      return { employee_id: id, status: v.status, remarks: v.remarks.trim() || null };
+      let remarks = v.remarks.trim() || null;
+      // An automatic weekly off changed by HR (e.g. to Present) drops the "Auto" note
+      if (remarks === AUTO_WEEKLY_OFF_REMARK && v.status !== 'weekly_off') remarks = null;
+      return { employee_id: id, status: v.status, remarks };
     });
     try {
       await attendanceService.save(date, entries);
@@ -214,7 +217,7 @@ export default function Attendance() {
           <p className="text-base font-semibold text-slate-900">{formatDate(date, 'EEEE, d MMMM yyyy')}</p>
           <div className="mt-0.5 flex flex-wrap gap-1.5">
             {date === today && <Badge className="bg-brand-50 text-brand-700 ring-brand-600/20">Today</Badge>}
-            {isWeeklyOff && <Badge className="bg-slate-100 text-slate-600 ring-slate-500/20">{WEEKDAYS[weekday]} is a weekly off</Badge>}
+            {isWeeklyOff && <Badge className="bg-slate-100 text-slate-600 ring-slate-500/20">{WEEKDAYS[weekday]} is a weekly off · marked automatically</Badge>}
             {state.holiday && <Badge className="bg-violet-50 text-violet-700 ring-violet-600/20">Holiday: {state.holiday.name}</Badge>}
           </div>
         </div>
@@ -238,6 +241,12 @@ export default function Attendance() {
             Mark unmarked as {state.holiday ? 'Holiday' : 'Weekly Off'}
           </Button>}>
           Employees who are working today can still be marked Present individually.
+        </Alert>
+      )}
+
+      {isWeeklyOff && !state.holiday && counts.unmarked === 0 && !state.loading && state.employees.length > 0 && (
+        <Alert tone="info" icon={Sun} className="mb-4" title={`${WEEKDAYS[weekday]} is a weekly off: everyone was marked Weekly Off automatically`}>
+          Weekly off is a paid day, so no salary is cut. If someone worked today, change them to Present and save.
         </Alert>
       )}
 

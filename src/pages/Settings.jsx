@@ -128,7 +128,7 @@ function CompanySettings() {
       </Card>
 
       <Card>
-        <CardHeader title="Weekly off days" description="The attendance page offers to mark everyone as Weekly Off on these days." />
+        <CardHeader title="Weekly off days" description="These days are marked Weekly Off automatically for everyone (a paid day, no salary cut). HR marks all other days. Anyone who worked can still be changed to Present." />
         <div className="flex flex-wrap gap-2 p-5">
           {WEEKDAYS.map((d, i) => (
             <label key={d} className={cx('inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm', form.weekly_off_days.includes(i) ? 'border-brand-500 bg-brand-50/50 text-brand-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50')}>

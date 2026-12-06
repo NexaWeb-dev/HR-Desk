@@ -94,7 +94,7 @@ export default function AttendanceHistory() {
               <table className="border-separate border-spacing-0 text-xs">
                 <thead>
                   <tr className="text-slate-500">
-                    <th className="sticky left-0 z-10 min-w-40 border-b border-slate-200 bg-white py-2 pl-4 pr-3 text-left font-medium">Employee</th>
+                    <th className="sticky left-0 z-10 min-w-40 border-b border-slate-200 bg-slate-50 py-2 pl-4 pr-3 text-left font-medium">Employee</th>
                     {dates.map((d) => (
                       <th key={d} className={cx('min-w-6 border-b border-slate-200 px-0 py-2 text-center font-medium', weekdayOf(d) === 0 && 'text-rose-400')}>
                         <span className="block">{Number(d.slice(8))}</span><span className="block text-[10px] font-normal">{formatDate(d, 'EEEEE')}</span>

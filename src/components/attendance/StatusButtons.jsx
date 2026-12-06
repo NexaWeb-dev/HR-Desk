@@ -17,11 +17,11 @@ export const StatusButtons = memo(function StatusButtons({ value, statuses, onCh
             title={`${s.label} (${s.key.toUpperCase()})`}
             onClick={() => onChange(s.value)}
             className={cx(
-              'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium ring-1 ring-inset transition-all duration-100 disabled:opacity-50',
-              active ? cx(s.active, 'shadow-sm') : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300'
+              'inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs ring-inset transition-colors duration-100 disabled:opacity-50',
+              active ? cx(s.active, 'font-semibold') : 'bg-white font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300'
             )}
           >
-            <span className={cx('size-1.5 rounded-full', active ? 'bg-white/90' : s.dot)} aria-hidden />
+            <span className={cx('size-1.5 rounded-full', s.dot)} aria-hidden />
             <span className="hidden 2xl:inline">{s.label}</span>
             <span className="2xl:hidden">{s.short}</span>
           </button>

@@ -140,11 +140,11 @@ export default function Employees() {
                         </td>
                         <td className="relative py-2.5 pr-4 text-right" onClick={(ev) => ev.stopPropagation()}>
                           <button type="button" aria-label={`Actions for ${e.full_name}`} aria-haspopup="menu" onClick={() => setMenu(menu === e.id ? null : e.id)}
-                            className="inline-grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"><MoreHorizontal className="size-4" /></button>
+                            className="inline-grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900"><MoreHorizontal className="size-4" /></button>
                           {menu === e.id && (
                             <>
                               <div className="fixed inset-0 z-10" onClick={() => setMenu(null)} aria-hidden />
-                              <div role="menu" className="absolute right-4 top-11 z-20 w-48 rounded-xl border border-slate-200 bg-white p-1.5 text-left shadow-lg animate-pop">
+                              <div role="menu" className="absolute right-4 top-11 z-20 w-48 rounded-lg border border-slate-200 bg-white p-1 text-left shadow-[0_8px_24px_rgba(12,52,44,.10)] animate-pop">
                                 <MenuItem icon={Pencil} onClick={() => { setMenu(null); setForm({ open: true, employee: e }); }}>Edit details</MenuItem>
                                 {e.is_active
                                   ? <MenuItem icon={UserMinus} onClick={() => { setMenu(null); setDeactivating(e); }}>Deactivate</MenuItem>

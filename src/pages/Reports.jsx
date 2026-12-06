@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CalendarRange, Eye, FileCheck2, FileSpreadsheet, FileWarning, Wallet } from 'lucide-react';
+import { ArrowRight, CalendarRange, Eye, FileCheck2, FileSpreadsheet, FileWarning, UserRound, Wallet } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { loadMonth, buildPayrollLines } from '../services/reportService.js';
 import { useSettings } from '../contexts/SettingsContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
@@ -7,6 +8,7 @@ import { useExcelPreview } from '../hooks/useExcelPreview.jsx';
 import { formatINR } from '../utils/format.js';
 import { monthLabel, todayISO } from '../utils/dateHelpers.js';
 import { Alert, Button, Card, ErrorState, LoadingBlock, PageHeader } from '../components/common/ui.jsx';
+import { Select } from '../components/common/form.jsx';
 import { MonthPicker } from '../components/common/MonthPicker.jsx';
 
 export default function Reports() {
@@ -66,7 +68,7 @@ export default function Reports() {
                 Payroll files will be labelled <b>PREVIEW, NOT FINAL</b> in the file name, the title and on every preview row.
               </Alert>
             )}
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <ReportCard icon={CalendarRange} title="Monthly attendance" {...cardProps('attendance')} disabled={!data.employees.length}
               points={['Every date of the month, colour coded', 'Present, absent, leave, half day, weekly off and holiday totals', 'Attendance % per employee', 'Unmarked days flagged']} />
             <ReportCard icon={Wallet} title="Monthly payroll" {...cardProps('payroll')} disabled={!info.lines.length}
@@ -74,7 +76,8 @@ export default function Reports() {
               points={['Base and daily salary, days employed', 'Unpaid, half-day and other deductions', 'Allowances and final net salary', 'Totals and payroll status per employee']} />
             <ReportCard icon={FileSpreadsheet} title="Complete monthly report" {...cardProps('complete')} disabled={!info.lines.length}
               badge={info.allFinal ? 'Final' : 'Preview'}
-              points={['Summary sheet with totals', 'Attendance sheet', 'Payroll sheet', 'One workbook for accounts']} primary />
+              points={['Summary sheet with totals', 'Attendance sheet', 'Payroll sheet', 'One workbook for accounts']} />
+            <EmployeeRecordsCard employees={data.employees} />
           </div>
         </>
       )}
@@ -83,18 +86,39 @@ export default function Reports() {
   );
 }
 
-function ReportCard({ icon: Icon, title, points, onPreview, onDownload, previewing, downloading, disabled, badge, primary }) {
+function ReportCard({ icon: Icon, title, points, onPreview, onDownload, previewing, downloading, disabled, badge }) {
   return (
-    <Card className="flex flex-col p-5">
+    <Card className="card-lift flex flex-col p-5">
       <div className="flex items-center justify-between">
-        <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600"><Icon className="size-5" /></span>
-        {badge && <span className={`rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badge === 'Final' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-amber-50 text-amber-700 ring-amber-600/20'}`}>{badge}</span>}
+        <span className="grid size-9 place-items-center rounded-lg bg-sage-soft text-brand-700 ring-1 ring-inset ring-brand-100"><Icon className="size-[18px]" /></span>
+        {badge && <span className={`rounded px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badge === 'Final' ? 'bg-emerald-50 text-emerald-700 ring-emerald-500/25' : 'bg-amber-50 text-amber-700 ring-amber-500/30'}`}>{badge}</span>}
       </div>
       <h2 className="mt-4 text-sm font-semibold text-slate-900">{title}</h2>
       <ul className="mt-2 flex-1 space-y-1.5 text-sm text-slate-600">{points.map((p) => <li key={p} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-slate-400" />{p}</li>)}</ul>
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <Button variant={primary ? 'primary' : 'secondary'} icon={Eye} loading={previewing} disabled={disabled} onClick={onPreview}>Preview</Button>
-        <Button variant="secondary" icon={FileSpreadsheet} loading={downloading} disabled={disabled} onClick={onDownload}>Download</Button>
+        <Button variant="secondary" icon={Eye} loading={previewing} disabled={disabled} onClick={onPreview}>Preview</Button>
+        <Button icon={FileSpreadsheet} loading={downloading} disabled={disabled} onClick={onDownload}>Download</Button>
+      </div>
+    </Card>
+  );
+}
+
+/** Employee-wise records live on each employee's profile (attendance calendar and payroll history). */
+function EmployeeRecordsCard({ employees }) {
+  const navigate = useNavigate();
+  const [id, setId] = useState('');
+  const sorted = useMemo(() => [...employees].sort((a, b) => a.full_name.localeCompare(b.full_name)), [employees]);
+  return (
+    <Card className="card-lift flex flex-col p-5">
+      <span className="grid size-9 place-items-center rounded-lg bg-sage-soft text-brand-700 ring-1 ring-inset ring-brand-100"><UserRound className="size-[18px]" /></span>
+      <h2 className="mt-4 text-sm font-semibold text-slate-900">Employee-wise records</h2>
+      <p className="mt-2 text-sm text-slate-600">Day-by-day attendance calendar and finalized payroll history for one employee.</p>
+      <div className="mt-auto pt-5">
+        <Select aria-label="Employee" value={id} onChange={(e) => setId(e.target.value)} disabled={!sorted.length}>
+          <option value="">Choose an employee…</option>
+          {sorted.map((e) => <option key={e.id} value={e.id}>{e.full_name} · {e.employee_code}</option>)}
+        </Select>
+        <Button className="mt-2 w-full" variant="secondary" disabled={!id} onClick={() => navigate(`/employees/${id}`)}>Open records <ArrowRight className="size-4" /></Button>
       </div>
     </Card>
   );

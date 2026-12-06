@@ -14,7 +14,7 @@ export function MonthPicker({ year, month, onChange, maxYear, maxMonth, minYear 
     if (y > maxYear || (y === maxYear && m > maxMonth) || y < minYear) return;
     onChange(y, m);
   };
-  const sel = 'h-9 rounded-lg border-0 bg-white px-2.5 text-sm font-medium text-slate-800 shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-brand-500';
+  const sel = 'h-9 rounded-lg border-0 bg-white px-2.5 text-sm font-medium text-slate-800 ring-1 ring-inset ring-slate-300 hover:ring-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600';
   return (
     <div className="flex items-center gap-1.5">
       <IconButton icon={ChevronLeft} label="Previous month" onClick={() => go(-1)} disabled={year === minYear && month === 1} />

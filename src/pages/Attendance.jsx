@@ -305,7 +305,7 @@ export default function Attendance() {
                     return (
                       <tr key={e.id} data-row={i} tabIndex={0} onKeyDown={(ev) => onRowKey(ev, e.id, i)}
                         className={cx('group border-b border-slate-100 outline-none transition-colors last:border-0 focus:bg-brand-50/60 max-md:flex max-md:flex-col max-md:gap-2 max-md:px-4 max-md:py-3',
-                          !v.status && 'bg-amber-50/50', changed && 'bg-blue-50/40')}>
+                          !v.status && 'bg-amber-50/50', changed && 'bg-brand-50/60')}>
                         <td className={cx('py-2 pl-4 pr-2 align-middle font-mono text-xs text-slate-500 max-md:hidden', !v.status && 'border-l-2 border-amber-400')}>{e.employee_code}</td>
                         <td className="py-2 pr-3 align-middle max-md:p-0">
                           <div className="flex items-center gap-2">
@@ -341,9 +341,9 @@ export default function Attendance() {
 
       {/* Sticky save bar */}
       {dirty && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_rgba(15,23,42,.08)] backdrop-blur animate-fade-in">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white shadow-[0_-6px_20px_rgba(12,52,44,.08)] animate-fade-in">
           <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-            <span className="grid size-8 place-items-center rounded-full bg-brand-50 text-brand-600"><CircleDot className="size-4" /></span>
+            <span className="grid size-8 place-items-center rounded-md bg-brand-50 text-brand-700"><CircleDot className="size-4" /></span>
             <p className="text-sm text-slate-700"><b>{dirtyIds.length}</b> unsaved {dirtyIds.length === 1 ? 'change' : 'changes'} for {formatDate(date, 'd MMM yyyy')}
               {counts.unmarked > 0 && <span className="text-amber-700"> · {counts.unmarked} still not marked</span>}</p>
             <div className="ml-auto flex gap-2">
@@ -379,7 +379,7 @@ function Chip({ label, value, dot, warn, onClick, active }) {
   return (
     <Tag type={onClick ? 'button' : undefined} onClick={onClick}
       className={cx('inline-flex items-center gap-1.5 rounded-md px-2 py-1 ring-1 ring-inset transition-colors',
-        active ? 'bg-slate-900 text-white ring-slate-900' : warn ? 'bg-amber-50 text-amber-800 ring-amber-600/20 hover:bg-amber-100' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50')}>
+        active ? 'bg-forest-900 text-white ring-forest-900' : warn ? 'bg-amber-50 text-amber-800 ring-amber-600/20 hover:bg-amber-100' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50')}>
       {dot && <span className={cx('size-1.5 rounded-full', dot)} aria-hidden />}
       {label} <b className="tabular-nums">{value}</b>
     </Tag>

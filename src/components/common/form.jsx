@@ -4,7 +4,7 @@ import { cx } from './ui.jsx';
 
 /** Full width unless the caller sets its own width (w-…). */
 const width = (className) => (/(^|\s)w-/.test(className || '') ? '' : 'w-full');
-const base = 'block rounded-lg border-0 bg-white px-3 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-500 disabled:bg-slate-50 disabled:text-slate-500';
+const base = 'block rounded-lg border-0 bg-white px-3 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 transition-shadow placeholder:text-slate-400 hover:ring-slate-400 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-600 disabled:bg-slate-50 disabled:text-slate-500 disabled:hover:ring-slate-300';
 
 export function Field({ label, hint, error, required, children, className }) {
   const id = useId();

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Eye, EyeOff, LockKeyhole, BarChart3 } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
+import { LogoMark } from '../components/layout/Sidebar.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { Button, Alert } from '../components/common/ui.jsx';
 import { Field, Input } from '../components/common/form.jsx';
@@ -21,11 +22,11 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-2">
+    <div className="grid min-h-screen bg-ivory/40 lg:grid-cols-2">
       <div className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-lg bg-brand-600 text-white"><BarChart3 className="size-5" /></span>
+            <LogoMark />
             <span className="text-lg font-semibold tracking-tight text-slate-900">HR Desk</span>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
@@ -52,17 +53,17 @@ export default function Login() {
           <p className="mt-6 text-xs text-slate-400">There is no public sign-up. Accounts are created by your administrator.</p>
         </div>
       </div>
-      <div className="relative hidden overflow-hidden bg-slate-900 lg:block">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_70%_30%,rgba(37,99,235,.45),transparent_70%)]" />
+      <div className="relative hidden overflow-hidden bg-deep-forest lg:block">
+        <div className="pointer-events-none absolute -right-40 -top-40 size-[560px] bg-forest-glow opacity-60" aria-hidden />
         <div className="relative flex h-full flex-col justify-end p-12 text-white">
           <div className="mb-10 grid max-w-md grid-cols-7 gap-1.5" aria-hidden>
             {Array.from({ length: 35 }, (_, i) => {
-              const c = [5, 6, 12, 13, 19, 20, 26, 27, 33, 34].includes(i) ? 'bg-white/10' : i === 16 ? 'bg-rose-400/80' : i === 23 ? 'bg-blue-400/80' : i === 9 ? 'bg-orange-400/80' : 'bg-emerald-400/70';
-              return <span key={i} className={`aspect-square rounded-md ${c}`} />;
+              const c = [5, 6, 12, 13, 19, 20, 26, 27, 33, 34].includes(i) ? 'bg-white/[.06]' : i === 16 ? 'bg-rose-500' : i === 23 ? 'bg-blue-500' : i === 9 ? 'bg-amber-500' : 'bg-emerald-500/85';
+              return <span key={i} className={`aspect-square rounded ${c}`} />;
             })}
           </div>
           <p className="text-2xl font-semibold leading-snug tracking-tight">No more registers.<br />No more salary spreadsheets.</p>
-          <p className="mt-3 max-w-md text-sm text-slate-300">Mark daily attendance in seconds, review payroll with every deduction explained, and download Excel reports for any month.</p>
+          <p className="mt-3 max-w-md text-sm text-forest-300">Mark daily attendance in seconds, review payroll with every deduction explained, and download Excel reports for any month.</p>
         </div>
       </div>
     </div>

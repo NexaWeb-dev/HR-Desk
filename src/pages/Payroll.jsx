@@ -92,7 +92,7 @@ export default function Payroll() {
         actions={<div className="flex gap-1 rounded-lg bg-slate-100 p-1">
           {[['review', 'Monthly review', ListChecks], ['history', 'Finalized history', History]].map(([k, label, Icon]) => (
             <button key={k} type="button" onClick={() => setTab(k)} aria-pressed={tab === k}
-              className={cx('inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium', tab === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+              className={cx('inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium', tab === k ? 'bg-white text-slate-900 ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900')}>
               <Icon className="size-4" />{label}
             </button>
           ))}
@@ -147,20 +147,19 @@ export default function Payroll() {
               : visible.length === 0 ? <EmptyState title="No salaries match these filters" action={<Button variant="secondary" onClick={() => { setSearch(''); setDept(''); setStateFilter(''); }}>Clear filters</Button>} />
               : (
                 <div className="scroll-thin overflow-x-auto">
-                  <table className="w-full min-w-[1180px] text-sm">
+                  <table className="w-full min-w-[1100px] text-[13px]">
                     <thead>
                       <tr className="border-b border-slate-100 text-right text-xs text-slate-500">
-                        <th className="py-2.5 pl-4 pr-3 text-left font-medium">ID</th>
-                        <th className="py-2.5 pr-3 text-left font-medium">Employee</th>
-                        <th className="py-2.5 pr-3 font-medium">Monthly salary</th>
-                        <th className="py-2.5 pr-3 font-medium">Present</th>
-                        <th className="py-2.5 pr-3 font-medium">Absent</th>
-                        <th className="py-2.5 pr-3 font-medium">Leave</th>
-                        <th className="py-2.5 pr-3 font-medium">Half days</th>
-                        <th className="py-2.5 pr-3 font-medium">Unpaid deductions</th>
-                        <th className="py-2.5 pr-3 font-medium">Other deductions</th>
-                        <th className="py-2.5 pr-3 font-medium" title="Pay earned for the days marked so far this month">Salary till date</th>
-                        <th className="py-2.5 pr-3 font-medium">Net salary</th>
+                        <th className="py-2.5 pl-4 pr-2.5 text-left font-medium">ID</th>
+                        <th className="py-2.5 pr-2.5 text-left font-medium">Employee</th>
+                        <th className="py-2.5 pr-2.5 font-medium">Monthly salary</th>
+                        <th className="py-2.5 pr-2.5 font-medium">Daily salary</th>
+                        <th className="py-2.5 pr-2.5 text-left font-medium" title="Present · Absent · Leave · Half days">Attendance</th>
+                        <th className="py-2.5 pr-2.5 font-medium">Absence deductions</th>
+                        <th className="py-2.5 pr-2.5 font-medium">Half-day deductions</th>
+                        <th className="py-2.5 pr-2.5 font-medium">Other deductions</th>
+                        <th className="py-2.5 pr-2.5 font-medium" title="Pay earned for the days marked so far this month">Salary till date</th>
+                        <th className="py-2.5 pr-2.5 font-medium">Final payable</th>
                         <th className="py-2.5 pr-4 text-left font-medium">Status</th>
                       </tr>
                     </thead>
@@ -170,17 +169,25 @@ export default function Payroll() {
                         return (
                           <tr key={l.employee.id} tabIndex={0} onClick={() => setSelectedId(l.employee.id)} onKeyDown={(e) => e.key === 'Enter' && setSelectedId(l.employee.id)}
                             className="cursor-pointer border-b border-slate-100 text-right tabular-nums transition-colors last:border-0 hover:bg-slate-50 focus:bg-brand-50/60 focus:outline-none">
-                            <td className="py-2.5 pl-4 pr-3 text-left font-mono text-xs text-slate-500">{l.employee.employee_code}</td>
-                            <td className="py-2.5 pr-3 text-left"><span className="font-medium text-slate-900">{l.employee.full_name}</span><span className="block text-xs text-slate-500">{l.employee.department}{!c.full_month && ` · ${c.eligible_days} days employed`}</span></td>
-                            <td className="py-2.5 pr-3">{formatINR(c.base_salary)}</td>
-                            <td className="py-2.5 pr-3">{c.present_days}</td>
-                            <td className={cx('py-2.5 pr-3', c.absent_days && 'text-rose-600')}>{c.absent_days}</td>
-                            <td className={cx('py-2.5 pr-3', c.pending_leave_days && 'font-medium text-amber-700')}>{c.leave_days}{c.pending_leave_days ? '*' : ''}</td>
-                            <td className="py-2.5 pr-3">{c.half_days}</td>
-                            <td className="py-2.5 pr-3 text-rose-600">{formatINR(c.unpaid_deduction + c.half_day_deduction)}</td>
-                            <td className="py-2.5 pr-3">{formatINR(c.other_deductions)}</td>
-                            <td className="py-2.5 pr-3 text-brand-700">{formatINR(c.earned_to_date)}<span className="block text-[11px] text-slate-400">{c.earned_days} {c.earned_days === 1 ? 'day' : 'days'}</span></td>
-                            <td className="py-2.5 pr-3 font-semibold text-slate-900">{formatINR(c.net_salary)}</td>
+                            <td className="py-2.5 pl-4 pr-2.5 text-left font-mono text-xs text-slate-500">{l.employee.employee_code}</td>
+                            <td className="py-2.5 pr-2.5 text-left"><span className="whitespace-nowrap font-medium text-slate-900">{l.employee.full_name}</span><span className="block text-xs text-slate-500">{l.employee.department}{!c.full_month && ` · ${c.eligible_days} days employed`}</span></td>
+                            <td className="py-2.5 pr-2.5">{formatINR(c.base_salary)}</td>
+                            <td className="py-2.5 pr-2.5 text-slate-600">{formatINR(c.daily_salary)}</td>
+                            <td className="py-2.5 pr-2.5 text-left">
+                              <span className="inline-flex items-center gap-2.5 whitespace-nowrap text-xs" title={`${c.present_days} present · ${c.absent_days} absent · ${c.leave_days} leave · ${c.half_days} half days`}>
+                                <span><b className="font-semibold text-slate-900">{c.present_days}</b> <span className="text-emerald-700">P</span></span>
+                                <span className={c.absent_days ? 'text-rose-600' : 'text-slate-400'}><b className="font-semibold">{c.absent_days}</b> A</span>
+                                <span className={cx('inline-flex items-center gap-0.5', c.pending_leave_days ? 'font-medium text-amber-700' : c.leave_days ? 'text-blue-700' : 'text-slate-400')}>
+                                  {c.pending_leave_days ? <AlertTriangle className="size-3.5 text-amber-500" aria-label="Leave policy pending" /> : null}<b className="font-semibold">{c.leave_days}</b> L{c.pending_leave_days ? '*' : ''}
+                                </span>
+                                <span className={c.half_days ? 'text-amber-700' : 'text-slate-400'}><b className="font-semibold">{c.half_days}</b> H</span>
+                              </span>
+                            </td>
+                            <td className={cx('py-2.5 pr-2.5', c.unpaid_deduction ? 'text-rose-600' : 'text-slate-400')}>{formatINR(c.unpaid_deduction)}</td>
+                            <td className={cx('py-2.5 pr-2.5', c.half_day_deduction ? 'text-rose-600' : 'text-slate-400')}>{formatINR(c.half_day_deduction)}</td>
+                            <td className="py-2.5 pr-2.5">{formatINR(c.other_deductions)}</td>
+                            <td className="py-2.5 pr-2.5 text-brand-700">{formatINR(c.earned_to_date)}<span className="block text-[11px] text-slate-400">{c.earned_days} {c.earned_days === 1 ? 'day' : 'days'}</span></td>
+                            <td className="py-2.5 pr-2.5 font-semibold text-brand-700">{formatINR(c.net_salary)}</td>
                             <td className="py-2.5 pr-4 text-left">
                               <PayrollStatePill state={l.state} reopened={l.reopened} />
                               {l.state === 'incomplete' && <span className="block text-xs text-rose-600">{c.missing_days} day(s) not marked</span>}

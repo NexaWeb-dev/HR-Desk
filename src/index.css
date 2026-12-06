@@ -1,29 +1,166 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   HR Desk theme: Forest Green & Lime
+   ---------------------------------------------------------------------
+   brand    Forest Teal, primary actions and links       (600 = #076653)
+   forest   Dark surfaces: Deep Forest #0C342C (900), Dark Evergreen
+            #06231D (950), muted sage icons (400)
+   lime     Electric Lime #E3EF26 (400): small accents only, never text
+   sage     Soft Sage #E2FBCE      ivory  Warm Ivory #FFFDEE
+   slate    Re-tinted green neutrals: text #17352D (900), secondary (500),
+            border #E4EBDD (200), muted background #F0F5EB (100)
+   gray     Cool grey, used only for Weekly Off (#94A3B8)
+
+   Status scales are rebuilt around the attendance colours, so badges,
+   alerts and calendar cells everywhere share one palette:
+     emerald Present #16A36A   rose  Absent  #DC4B4B   blue   Leave #3B82F6
+     amber   Half day #E99A32  gray  Weekly off #94A3B8 violet Holiday #8B70C8
+   ===================================================================== */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-900: #1e1b4b;
+
+  --color-brand-50: #eef7f2;
+  --color-brand-100: #d6ece2;
+  --color-brand-200: #add8c6;
+  --color-brand-300: #77bba0;
+  --color-brand-400: #3a9478;
+  --color-brand-500: #12775f;
+  --color-brand-600: #076653;
+  --color-brand-700: #065746;
+  --color-brand-800: #07483b;
+  --color-brand-900: #0c342c;
+
+  --color-forest-300: #b9cfc3;
+  --color-forest-400: #8fae9f;
+  --color-forest-600: #2c5a4c;
+  --color-forest-700: #1a5546;
+  --color-forest-800: #114237;
+  --color-forest-900: #0c342c;
+  --color-forest-950: #06231d;
+
+  --color-lime-200: #f0f6a8;
+  --color-lime-300: #e9f36a;
+  --color-lime-400: #e3ef26;
+  --color-sage: #e2fbce;
+  --color-ivory: #fffdee;
+
+  /* Secondary text is a touch darker than #718078 so it passes WCAG AA (4.5:1) */
+  --color-slate-50: #f7f9f3;
+  --color-slate-100: #f0f5eb;
+  --color-slate-200: #e4ebdd;
+  --color-slate-300: #cfd9c8;
+  --color-slate-400: #a1ada6;
+  --color-slate-500: #66756d;
+  --color-slate-600: #52625a;
+  --color-slate-700: #3a4a43;
+  --color-slate-800: #263f37;
+  --color-slate-900: #17352d;
+
+  --color-gray-50: #f3f6f9;
+  --color-gray-100: #e7ecf2;
+  --color-gray-200: #d3dbe5;
+  --color-gray-400: #94a3b8;
+  --color-gray-600: #55657a;
+  --color-gray-700: #3f4c5e;
+
+  --color-emerald-50: #e8f6ef;
+  --color-emerald-100: #cdebdc;
+  --color-emerald-200: #a5dbc1;
+  --color-emerald-300: #6fc49c;
+  --color-emerald-400: #3bb27d;
+  --color-emerald-500: #16a36a;
+  --color-emerald-600: #13895a;
+  --color-emerald-700: #0f7a4f;
+  --color-emerald-800: #0c5f3e;
+  --color-emerald-900: #0a4d33;
+
+  --color-rose-50: #fcefef;
+  --color-rose-100: #f8d7d7;
+  --color-rose-200: #f0b1b1;
+  --color-rose-300: #e78787;
+  --color-rose-400: #e06666;
+  --color-rose-500: #dc4b4b;
+  --color-rose-600: #c43e3e;
+  --color-rose-700: #a93434;
+  --color-rose-800: #872b2b;
+  --color-rose-900: #6b2323;
+
+  --color-blue-50: #ebf2fe;
+  --color-blue-100: #d6e5fd;
+  --color-blue-200: #b3cefb;
+  --color-blue-300: #84b0f9;
+  --color-blue-400: #5e97f7;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2f6fdb;
+  --color-blue-700: #255dc0;
+  --color-blue-800: #1e4b9a;
+  --color-blue-900: #1a3e7c;
+
+  --color-amber-50: #fdf5e9;
+  --color-amber-100: #fbe7c8;
+  --color-amber-200: #f6d09a;
+  --color-amber-300: #f0b865;
+  --color-amber-400: #eca748;
+  --color-amber-500: #e99a32;
+  --color-amber-600: #cf8222;
+  --color-amber-700: #a2621a;
+  --color-amber-800: #805018;
+  --color-amber-900: #6b4116;
+
+  --color-orange-50: #fdf5e9;
+  --color-orange-100: #fbe7c8;
+  --color-orange-200: #f6d09a;
+  --color-orange-500: #e99a32;
+  --color-orange-700: #a2621a;
+  --color-orange-800: #805018;
+
+  --color-violet-50: #f5f1fb;
+  --color-violet-100: #e9e1f6;
+  --color-violet-200: #d3c4ed;
+  --color-violet-300: #b8a1e0;
+  --color-violet-500: #8b70c8;
+  --color-violet-600: #765bb4;
+  --color-violet-700: #614997;
+  --color-violet-800: #4d3a78;
+}
+
+/* ---- Gradients: finishing touches, used sparingly -------------------- */
+@utility bg-forest { background-image: linear-gradient(135deg, #076653 0%, #0c342c 100%); }
+@utility bg-deep-forest { background-image: linear-gradient(135deg, #0c342c 0%, #06231d 100%); }
+@utility bg-lime-accent { background-image: linear-gradient(135deg, #e3ef26 0%, #e2fbce 100%); }
+@utility bg-sage-soft { background-image: linear-gradient(135deg, #fffdee 0%, #e2fbce 100%); }
+@utility bg-forest-glow { background-image: radial-gradient(circle closest-side, rgba(227, 239, 38, .18) 0%, rgba(7, 102, 83, 0) 75%); }
+@utility bg-forest-bar { background-image: linear-gradient(90deg, #076653 0%, #0c342c 100%); }
+
+/* Gentle lift for interactive cards */
+@utility card-lift {
+  transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+  &:hover { box-shadow: 0 6px 18px rgba(12, 52, 44, .07); transform: translateY(-1px); border-color: var(--color-slate-300); }
 }
 
 @layer base {
   html { -webkit-font-smoothing: antialiased; }
   body {
-    @apply text-slate-800;
+    color: var(--color-slate-900);
+    background: var(--color-slate-50);
     font-feature-settings: "cv11", "ss01";
-    background:
-      radial-gradient(1200px 500px at 85% -10%, rgba(99, 102, 241, .08), transparent 60%),
-      radial-gradient(900px 400px at -10% 10%, rgba(236, 72, 153, .05), transparent 60%),
-      #f5f6fb;
-    background-attachment: fixed;
   }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::selection { background: var(--color-sage); color: var(--color-forest-900); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-600); }
   input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .6; }
+
+  /* Compact, quiet table headers everywhere */
+  thead th {
+    background: var(--color-slate-50);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--color-slate-500);
+    line-height: 1.35;
+  }
 
   /* Dropdowns: replace the browser arrow (which hugs the edge) with a
      spaced chevron, consistent across Chrome, Edge, Firefox and Safari. */
@@ -33,7 +170,7 @@
     cursor: pointer;
     padding-left: 0.75rem;
     padding-right: 2.5rem !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2366756d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 1rem 1rem;
@@ -42,14 +179,25 @@
 }
 
 /* Thin, unobtrusive scrollbars for dense tables */
-.scroll-thin { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #cfd9c8 transparent; }
 
+/* Loading skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-slate-100) 0%, #f7faf4 50%, var(--color-slate-100) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes slide-in { from { transform: translateX(100%); } to { transform: none; } }
-@keyframes pop { 0% { transform: scale(.96); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.animate-fade-in { animation: fade-in .25s ease-out both; }
-.animate-slide-in { animation: slide-in .28s cubic-bezier(.2,.8,.2,1) both; }
-.animate-pop { animation: pop .18s ease-out both; }
+@keyframes pop { 0% { transform: translateY(-2px) scale(.98); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.animate-fade-in { animation: fade-in .2s ease-out both; }
+.animate-slide-in { animation: slide-in .26s cubic-bezier(.2,.8,.2,1) both; }
+.animate-pop { animation: pop .16s ease-out both; }
+
+/* Toasts: match the card style */
+[data-sonner-toaster] [data-sonner-toast] { border-radius: 10px; font-family: var(--font-sans); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

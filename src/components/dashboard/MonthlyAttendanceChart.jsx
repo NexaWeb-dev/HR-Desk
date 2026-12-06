@@ -48,15 +48,15 @@ export function MonthlyAttendanceChart({ today, onMarkToday }) {
   return (
     <Card>
       <CardHeader
-        title={`Attendance in ${label}`}
+        title={`Attendance analytics · ${label}`}
         description={isCurrent ? 'Employees per status each day this month' : 'Employees per status each day'}
         actions={<div className="flex items-center gap-2">
           {loading && data && <Spinner className="size-4" />}
           <MonthPicker year={period.year} month={period.month} maxYear={ty} maxMonth={tm} onChange={(year, month) => setPeriod({ year, month })} />
         </div>} />
-      <div className="px-3 pb-3 pt-4">
+      <div className="px-3 pb-2 pt-4">
         {error ? <ErrorState message={error} onRetry={reload} />
-          : !view ? <div className="grid h-[260px] place-items-center"><Spinner /></div>
+          : !view ? <div className="grid h-[248px] place-items-center"><Spinner /></div>
           : view.hasData ? (
             <div className={cx('transition-opacity', loading && 'opacity-50')}>
               <AttendanceTrend data={view.trend} />
@@ -67,15 +67,15 @@ export function MonthlyAttendanceChart({ today, onMarkToday }) {
           )}
       </div>
       {view?.hasData && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 px-5 py-3 text-xs text-slate-500">
           {TOTALS.map((k) => (
             <span key={k} className="inline-flex items-center gap-1.5">
-              <span className={cx('size-2 rounded-full', STATUS_BY_VALUE[k].dot)} />
-              {STATUS_BY_VALUE[k].label} <b className="tabular-nums text-slate-800">{view.totals[k]}</b>
+              <span className={cx('size-2 rounded-sm', STATUS_BY_VALUE[k].dot)} />
+              {STATUS_BY_VALUE[k].label} <b className="font-semibold tabular-nums text-slate-900">{view.totals[k]}</b>
             </span>
           ))}
           <span className="ml-auto inline-flex items-center gap-3">
-            <span>Attendance <b className="text-slate-800">{formatPercent(view.pct)}</b></span>
+            <span>Attendance <b className="font-semibold text-slate-900">{formatPercent(view.pct)}</b></span>
             <Link to={`/attendance/history?year=${period.year}&month=${period.month}`} className="font-medium text-brand-700 hover:underline">Month view</Link>
           </span>
         </div>

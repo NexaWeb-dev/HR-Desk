@@ -85,10 +85,10 @@ function CompanySettings() {
           <Field label="Company logo" hint="PNG, JPG, SVG or WebP, up to 280 KB.">
             {() => (
               <div className="flex items-center gap-3">
-                <div className="grid size-14 place-items-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                <div className="grid size-14 place-items-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-slate-50">
                   {form.logo_data_url ? <img src={form.logo_data_url} alt="Company logo" className="size-full object-contain" /> : <ImageUp className="size-5 text-slate-400" />}
                 </div>
-                <label className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-brand-500">
+                <label className="inline-flex h-9 cursor-pointer items-center rounded-md bg-white px-3.5 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:ring-slate-300 focus-within:ring-2 focus-within:ring-brand-600">
                   Upload<input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="sr-only" onChange={onLogo} />
                 </label>
                 {form.logo_data_url && <Button variant="ghost" size="sm" onClick={() => setForm({ ...form, logo_data_url: null })}>Remove</Button>}
